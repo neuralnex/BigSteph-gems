@@ -1,0 +1,384 @@
+@import "tailwindcss";
+
+/* Photos are stored as text. There are no class names in there to look for. */
+@source not "../../photos";
+
+@theme {
+  /* Sand is the ground, terracotta is the brand, cobalt marks what you can act on. */
+  --color-sand-50: #fbf5ea;
+  --color-sand-100: #efdec3;
+  --color-sand-200: #e2cca8;
+  --color-sand-300: #d3b687;
+  --color-terracotta-600: #b4502d;
+  --color-terracotta-700: #8f3a1c;
+  --color-cobalt-600: #1d47c0;
+  --color-cobalt-700: #15338f;
+  --color-ink: #2b1710;
+  --color-muted: #6a5042;
+
+  --ease-settle: cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-geologica-ext), var(--font-geologica), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    --gutter: clamp(1rem, 2.4vw, 2.25rem);
+  }
+
+  html {
+    background: var(--color-sand-100);
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Hold the page still behind a dialog, but only where that cannot remove a
+     scrollbar and make everything jump sideways. */
+  @media (pointer: coarse) {
+    html:has(dialog[open]) {
+      overflow: hidden;
+    }
+  }
+
+  body {
+    background: var(--color-sand-100);
+    color: var(--color-ink);
+    font-weight: 350;
+    line-height: 1.55;
+  }
+
+  /* Geologica has a "sharpness" axis that cuts facets into the letterforms. */
+  h1,
+  h2,
+  h3,
+  .sharp {
+    font-variation-settings: "SHRP" 100;
+    font-weight: 450;
+    letter-spacing: -0.022em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* Large letters carry visible space on their left side. Pull them back to the margin. */
+  .flush {
+    margin-left: -0.065em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-sand-300);
+    color: var(--color-ink);
+  }
+
+  /* Only appears when someone moves around with the keyboard. */
+  :focus-visible {
+    outline: 3px solid var(--color-cobalt-600);
+    outline-offset: 3px;
+  }
+
+  .on-color :focus-visible {
+    outline-color: var(--color-sand-50);
+  }
+}
+
+/* Corners are clipped at 45 degrees, like an emerald-cut stone. */
+@utility cut-* {
+  --cut: --spacing(--value(integer));
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+
+  @supports (corner-shape: bevel) {
+    clip-path: none;
+    border-radius: var(--cut);
+    corner-shape: bevel;
+  }
+}
+
+@utility px-gutter {
+  padding-inline: var(--gutter);
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.625rem 1.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 0.18s,
+      color 0.18s;
+  }
+  .btn-cobalt {
+    background: var(--color-cobalt-600);
+    color: #fff;
+  }
+  .btn-cobalt:hover {
+    background: var(--color-cobalt-700);
+  }
+  .btn-cobalt:disabled {
+    background: var(--color-sand-200);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+
+  .link {
+    color: var(--color-cobalt-600);
+    font-weight: 500;
+    transition: color 0.18s;
+  }
+  .link:hover {
+    color: var(--color-terracotta-700);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    background-color: #fff;
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+  .field::placeholder {
+    color: var(--color-muted);
+  }
+  .field:focus-visible {
+    outline-offset: 0;
+  }
+  .field[aria-invalid="true"] {
+    background-color: #f8d9cb;
+  }
+  .field[type="number"] {
+    appearance: textfield;
+  }
+  .field::-webkit-inner-spin-button {
+    display: none;
+  }
+  select.field {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' fill='%232b1710'%3E%3Cpath d='M0 0h11L5.5 7z'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+  }
+  select.field.is-set {
+    background-color: var(--color-cobalt-600);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='7' fill='%23fff'%3E%3Cpath d='M0 0h11L5.5 7z'/%3E%3C/svg%3E");
+    color: #fff;
+  }
+
+  @supports not (corner-shape: bevel) {
+    /* The clipped shape would cut an outer ring off, so draw it inside instead. */
+    .btn:focus-visible,
+    .field:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 3px var(--color-ink);
+    }
+    .btn:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--color-sand-50);
+    }
+  }
+
+  /* ---- Shop sign ------------------------------------------------------- */
+
+  .sign-box {
+    container-type: inline-size;
+  }
+  .sign {
+    margin-left: -0.078em;
+    font-size: calc(100cqw / 6.89);
+    letter-spacing: -0.035em;
+    line-height: 0.86;
+    white-space: nowrap;
+  }
+
+  /* On the home page the big sign carries the name; the header takes over as it scrolls away. */
+  @supports (animation-timeline: view()) and (timeline-scope: --sign) {
+    body:has(.sign) {
+      timeline-scope: --sign;
+    }
+    .sign {
+      view-timeline: --sign block;
+      view-timeline-inset: 4rem 0;
+    }
+    body:has(.sign) .wordmark {
+      animation: wordmark-in linear both;
+      animation-timeline: --sign;
+      animation-range: exit 35% exit 95%;
+    }
+  }
+
+  /* ---- Product photos ---------------------------------------------------- */
+
+  .close-up {
+    display: none;
+  }
+  @media (hover: hover) {
+    .close-up {
+      display: block;
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .group:hover .close-up {
+      opacity: 1;
+    }
+  }
+
+  .loupe {
+    position: absolute;
+    z-index: 3;
+    width: clamp(9rem, 40%, 15rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--color-sand-200);
+    background-repeat: no-repeat;
+    box-shadow: 0 1.1rem 2.6rem rgb(43 23 16 / 0.5);
+    opacity: 0;
+    pointer-events: none;
+    scale: 0.7;
+    translate: -50% -50%;
+    transition:
+      opacity 0.16s,
+      scale 0.24s var(--ease-settle);
+  }
+  .loupe[data-on="true"] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* ---- Drawers and dialogs ----------------------------------------------- */
+
+  .sheet {
+    position: fixed;
+    overscroll-behavior: contain;
+    max-width: none;
+    max-height: none;
+    background: var(--color-sand-50);
+    color: var(--color-ink);
+    transition:
+      translate 0.34s var(--ease-settle),
+      opacity 0.24s,
+      overlay 0.34s allow-discrete,
+      display 0.34s allow-discrete;
+  }
+  .sheet::backdrop {
+    background: rgb(43 23 16 / 0.55);
+    opacity: 0;
+    transition:
+      opacity 0.34s,
+      overlay 0.34s allow-discrete,
+      display 0.34s allow-discrete;
+  }
+  .sheet[open]::backdrop {
+    opacity: 1;
+  }
+
+  .sheet-right {
+    inset: 0 0 0 auto;
+    width: min(100%, 28rem);
+    height: 100dvh;
+    translate: 100% 0;
+  }
+  .sheet-left {
+    inset: 0 auto 0 0;
+    width: min(88%, 24rem);
+    height: 100dvh;
+    translate: -100% 0;
+  }
+  .sheet-top {
+    inset: 0 0 auto;
+    width: 100%;
+    translate: 0 -100%;
+  }
+  .sheet-center {
+    inset: 0;
+    width: min(100% - 2rem, 30rem);
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: auto;
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  .sheet[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .sheet[open]::backdrop {
+      opacity: 0;
+    }
+    .sheet-right[open] {
+      translate: 100% 0;
+    }
+    .sheet-left[open] {
+      translate: -100% 0;
+    }
+    .sheet-top[open] {
+      translate: 0 -100%;
+    }
+    .sheet-center[open] {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+}
+
+@keyframes wordmark-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+  }
+}
+
+/* A photo grows from the grid into its product page. */
+::view-transition-group(.photo) {
+  animation-duration: 0.38s;
+  animation-timing-function: var(--ease-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
